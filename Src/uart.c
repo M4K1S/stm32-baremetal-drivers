@@ -85,6 +85,29 @@ void UART_SendChar(USART_TypeDef *port, char c) {
     port->DR = c; // Set the data register to the char being transmitted
 }
 
+void UART_SendInt(USART_TypeDef *port, int i) {
+    // handle the - sign separately
+    uint32_t num = i;
+    if(i < 0) {
+        UART_SendChar(port, '-');
+        num = 0U - num; // uint32_t so the lowest - can't overflow
+    }
+
+    // int can hold 10 digits
+    char nums[10];
+    uint8_t count = 0;
+
+    // get the int into a char array (it is reversed)
+    do {
+        nums[count] = (num % 10) + '0';
+        num /= 10;
+        count++;
+    } while(num > 0);
+
+    // send the array in reverse order
+    while(count != 0) UART_SendChar(port, nums[--count]);
+}
+
 void UART_SendString(USART_TypeDef *port, const char *s) {
     // Repeat until char == '\0'
     for(uint32_t i = 0; s[i] != '\0'; i++) {

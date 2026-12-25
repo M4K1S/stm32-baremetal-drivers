@@ -6,6 +6,7 @@
 
 void UART_Init(USART_TypeDef *port, uint32_t baudRate);
 void UART_SendChar(USART_TypeDef *port, char c);
+void UART_SendInt(USART_TypeDef *port, int i);
 void UART_SendString(USART_TypeDef *port, const char *s);
 char UART_ReceiveChar(USART_TypeDef *port);
 void UART_WaitForTC(USART_TypeDef *port);
