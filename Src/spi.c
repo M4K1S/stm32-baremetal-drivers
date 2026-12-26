@@ -15,6 +15,16 @@ void SPI_Init(SPI_TypeDef *port, SPI_Prescaler prescaler, TIM_TypeDef *tim_port)
         GPIOA->AFR[0] &= ~((0b1111U << 20) | (0b1111U << 24) | (0b1111U << 28)); // Clear AF for PA5, PA6, PA7
         GPIOA->AFR[0] |= (0b0101U << 20) | (0b0101U << 24) | (0b0101U << 28);    // Set AF5
     }
+    if (port == SPI2) {
+        RCC->APB1ENR |= (0b1U << 14); // Start SPI2 Clock
+        RCC->AHB1ENR |= (0b1U << 1); // Start GPIO B clock
+
+        GPIOB->MODER &= ~((0b11U << 26) | (0b11U << 28) | (0b11U << 30)); // Clear PB13, PB14, PB15
+        GPIOB->MODER |= ((0b10U << 26) | (0b10U << 28) | (0b10U << 30)); // Set PB13, PB14, PB15 to AF
+
+        GPIOB->AFR[1] &= ~((0b1111U << 20) | (0b1111U << 24) | (0b1111U << 28)); // Clear AF for PB13, PB14, PB15
+        GPIOB->AFR[1] |= (0b0101U << 20) | (0b0101U << 24) | (0b0101U << 28);    // Set AF5
+    }
 
     port->CR1 &= ~(0b1U << 6); // SPE off: the prescaler can only change while disabled
 
