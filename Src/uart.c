@@ -1,5 +1,6 @@
 #include "uart.h"
 #include "clock.h"
+#include <stdarg.h>
 
 // 8 data bits, 1 stop bit, no parity, no flow control; pins are set per port in UART_Init
 
@@ -76,6 +77,35 @@ void UART_Init(USART_TypeDef *port, uint32_t baudRate) {
 
     port->CR2 = (0b00U << 12);
 
+}
+
+void UART_printf(USART_TypeDef *port, const char *s, ... ) {
+    va_list list; //keeps track of what extra input we're on
+    va_start(list, s); // extras start right after s
+
+    // go thorugh the string one char a time
+    for(int i = 0; s[i] != '\0'; i++) {
+        if(s[i] != '%') {
+            // print normal letter
+            UART_SendChar(port, s[i]);
+            continue;
+        }else {
+            // found a % -> the next letter is the type to front
+            i++;
+            if(s[i] == '\0') break; // break if text ended after the %
+
+            // va_arg takes the next extra input and moves to the next
+            if(s[i] == 'd') {
+                UART_SendInt(port, va_arg(list, int));
+            }else if(s[i] == 'c') 
+                UART_SendChar(port, va_arg(list, int)); // int bc C turns small types into int when passed through ...
+            else if(s[i] == 's') {
+                UART_SendString(port, va_arg(list, const char*));
+            }
+        }
+    }
+    va_end(list); // done w/ extra inputs
+ 
 }
 
 void UART_SendChar(USART_TypeDef *port, char c) {
