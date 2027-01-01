@@ -26,3 +26,24 @@ uint8_t LSM6DSOX_WriteReg(SPI_TypeDef *spi, TIM_TypeDef *tim, GPIO_TypeDef *cs_p
     return ok;
 }
 
+uint8_t LSM6DSOX_ReadXYZ(SPI_TypeDef *spi, TIM_TypeDef *tim, GPIO_TypeDef *cs_port, uint8_t cs_pin, int16_t *x, int16_t *y, int16_t *z) {
+    uint8_t buf[6];
+    uint8_t ok = 1;
+    uint8_t dummy;
+    GPIO_Set(cs_port, cs_pin, 0);
+    // read first register (xlow register) 
+    if (!SPI_TransferByte(spi, tim, (0x28 | (1 << 7)), &dummy)) ok = 0;
+    // send 6 dummy bytes and save each reply (the chip advances by itself)
+    for (int i = 0; i < 6; i++) {
+        if (!SPI_TransferByte(spi, tim, 0x00, &buf[i])) ok = 0;
+    }
+    // join the high and low vals together to form full count (1 count = 0.488 mg at ±16 g)
+    if(ok) {
+    *x = (int16_t)((buf[1] << 8) | buf[0]) * 488 / 1000;
+    *y = (int16_t)((buf[3] << 8) | buf[2]) * 488 / 1000;
+    *z = (int16_t)((buf[5] << 8) | buf[4]) * 488 / 1000;
+    }
+    GPIO_Set(cs_port, cs_pin, 1);
+    return ok;
+}
+
